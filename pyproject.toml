@@ -1,0 +1,47 @@
+[build-system]
+requires = ["hatchling>=1.25.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "ct-dicom-exporter"
+version = "0.1.0"
+description = "Fast, async CLI tool to export authorized Cloud PACS CT imaging series into standard DICOM (.dcm) files."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [
+  { name = "ct-dicom-exporter contributors" }
+]
+keywords = ["dicom", "ct", "medical-imaging", "pacs", "3d-slicer"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Healthcare Industry",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+dependencies = [
+  "aiohttp>=3.10,<4",
+  "pydicom>=3.0,<4",
+  "tqdm>=4.66,<5",
+  "yarl>=1.15,<2",
+]
+
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0",
+  "pytest-asyncio>=0.24",
+]
+
+[project.scripts]
+ct-dicom = "ct_dicom_exporter.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/ct_dicom_exporter"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
