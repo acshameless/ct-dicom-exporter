@@ -1,6 +1,12 @@
 ---
 name: cloud-pacs-adapt
+display_name: 云影像无损导出（全模态 DICOM）
+display_name_en: Cloud PACS Lossless DICOM Exporter
 description: 现场适配任意支持浏览器分享打开的医院云影像/电子云胶片链接，在本地把本人或法定监护人合法授权的 CT、核磁共振（MRI/MR）、PET-CT、DR/CR（X光）、超声（US）、乳腺钼靶（MG）、DSA 等全模态医学影像导出为标准无损 DICOM Part-10 (.dcm)。不依赖任何特定代码仓库，仅基于用户授权的分享链接与页面公开只读请求生成独立本地脚本。遇到图形/滑块/短信验证码、扫码登录或反机器人门禁时，要求用户手动验证，绝不破解或绕过。触发词：云影像下载、云胶片导出、DICOM 导出、核磁下载、MRI 导出、PETCT 下载、适配医院、share link to DICOM、export cloud PACS。
+description_zh: 在本地将本人合法授权的医院电子云胶片（CT / 核磁 MRI / PET-CT / DR / 超声等全模态）无损导出为标准 DICOM (.dcm) 原片，不绕过任何验证、默认低并发保护医院接口。
+description_en: Locally export authorized hospital Cloud PACS medical imaging (CT, MRI, PET-CT, DR, US) into standard lossless DICOM Part-10 (.dcm) files without bypassing any verification gates.
+version: 1.0.0
+author: acshameless
 ---
 
 # 全模态云影像本地导出适配 Skill（纯用户授权、本地执行）
