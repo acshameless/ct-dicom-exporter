@@ -25,4 +25,29 @@
       }
     });
   });
+
+  // Interactive Demo step switcher
+  const demoTabs = Array.from(document.querySelectorAll("[data-demo-step]"));
+  const demoPanels = Array.from(document.querySelectorAll("[data-demo-panel]"));
+  const demoNext = document.getElementById("demoNextBtn");
+  let currentStep = 0;
+
+  function activateStep(idx) {
+    currentStep = ((idx % demoTabs.length) + demoTabs.length) % demoTabs.length;
+    demoTabs.forEach((tab, i) => {
+      const active = i === currentStep;
+      tab.classList.toggle("active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    demoPanels.forEach((panel, i) => {
+      panel.classList.toggle("active", i === currentStep);
+    });
+  }
+
+  demoTabs.forEach((tab, idx) => {
+    tab.addEventListener("click", () => activateStep(idx));
+  });
+  if (demoNext && demoTabs.length > 0) {
+    demoNext.addEventListener("click", () => activateStep(currentStep + 1));
+  }
 })();

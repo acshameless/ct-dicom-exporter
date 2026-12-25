@@ -10,7 +10,7 @@
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ct.shameless.top/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D0D0D'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' font-weight='800' fill='%23FFFFFF'%3ECT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261225c" />
+  <link rel="stylesheet" href="styles.css?v=20261225d" />
 </head>
 <body>
   <header class="nav" id="mainNav">
@@ -21,6 +21,7 @@
       </a>
       <nav class="nav-links" aria-label="主导航">
         <a href="#install">一键安装</a>
+        <a href="#demo">效果演示</a>
         <a href="#modes">安装方式</a>
         <a href="#modalities">全模态支持</a>
         <a href="#contact">联系作者</a>
@@ -100,6 +101,98 @@
         <div class="stat-tile">
           <div class="stat-val">严守红线</div>
           <p>不破解不绕验证、默认低并发 ≤ 10、纯本机运行、不收集任何链接。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5 Interactive Redacted Demo -->
+    <section class="demo-section" id="demo">
+      <div class="sec-head">
+        <div class="sec-kicker">交互式效果演示 · 100% 脱敏合成数据</div>
+        <h2>4 步看懂 WorkBuddy + Skill 怎么导出无损原片</h2>
+        <p class="sec-sub">下方演示全程采用脱敏合成数据，不含任何真实患者姓名、检查号或医院链接，还原本地 AI 工具的真实交互流程。</p>
+      </div>
+
+      <div class="demo-shell">
+        <div class="demo-topbar">
+          <div class="demo-dots" aria-hidden="true">
+            <span class="demo-dot"></span><span class="demo-dot"></span><span class="demo-dot"></span>
+          </div>
+          <span class="demo-title">WorkBuddy / Claude Code · cloud-pacs-adapt</span>
+          <span class="demo-badge-redacted">已脱敏 · 合成示例</span>
+        </div>
+
+        <div class="demo-tabs" role="tablist" aria-label="演示步骤">
+          <button type="button" class="demo-tab active" role="tab" aria-selected="true" data-demo-step="0">
+            <span class="demo-tab-num">STEP 01</span>
+            <span class="demo-tab-label">安装 Skill</span>
+          </button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo-step="1">
+            <span class="demo-tab-num">STEP 02</span>
+            <span class="demo-tab-label">发送授权链接</span>
+          </button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo-step="2">
+            <span class="demo-tab-num">STEP 03</span>
+            <span class="demo-tab-label">先验单张原片</span>
+          </button>
+          <button type="button" class="demo-tab" role="tab" aria-selected="false" data-demo-step="3">
+            <span class="demo-tab-num">STEP 04</span>
+            <span class="demo-tab-label">全量无损落盘</span>
+          </button>
+        </div>
+
+        <div class="demo-body">
+          <div class="demo-panel active" data-demo-panel="0">
+            <div class="demo-prompt"><strong>在终端运行一行命令</strong>，将 <code>cloud-pacs-adapt</code> 安装到 WorkBuddy / Claude Code / Codex：</div>
+            <pre class="demo-terminal"><span class="t-dim">$</span> npx github:acshameless/ct-dicom-exporter --target workbuddy
+<span class="t-ok">✓ [workbuddy] Installed cloud-pacs-adapt -&gt; ~/.workbuddy-ai/skills/cloud-pacs-adapt</span>
+
+<span class="t-dim">Next step:</span>
+  Open WorkBuddy and send your authorized hospital share link.</pre>
+            <div class="demo-foot">
+              <span class="demo-caption">装一次即可跨项目复用，无需克隆任何业务代码仓库。</span>
+              <button type="button" class="demo-next" id="demoNextBtn">下一步演示 →</button>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="1">
+            <div class="demo-prompt"><strong>你在 WorkBuddy 中发送：</strong>「这是我本人合法授权的 CT 分享链接 <code>https://cloud.hospital.example/sh/DEMO_***</code>，请帮我无损导出到本地。」</div>
+            <pre class="demo-terminal"><span class="t-hi">[Step 0]</span> 授权确认：本人合法授权 ✓
+<span class="t-hi">[Step 1]</span> 门禁检查：无需绕过验证码 / 反机器人门禁 ✓
+<span class="t-hi">[Step 2]</span> 分析公开只读接口：
+  • 302 跳转至同厂商查看器 -&gt; 发现原生原片字段 (originalPath)
+  • 严格绑定本次检查 AccessionNumber (DEMO_ACC_***)
+  • 发现 4 个序列：#101 Scout (2), #201 肺窗 5mm (64), #202 纵隔窗 5mm (64), #203 薄层 1mm (321)</pre>
+            <div class="demo-foot">
+              <span class="demo-caption">如遇图形/滑块/扫码门禁，AI 会暂停并请你先在浏览器手动完成验证。</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="2">
+            <div class="demo-prompt"><strong>先小后全：</strong>AI 先只下载 1 张样本切片，并用 <code>pydicom</code> 校验无损像素与空间几何：</div>
+            <pre class="demo-terminal"><span class="t-hi">[Step 3]</span> 单张样本校验 (series_203 / slice_0001.dcm)：
+  Modality:              <span class="t-ok">CT</span>
+  TransferSyntaxUID:     <span class="t-ok">1.2.840.10008.1.2.2 (Native Lossless)</span>
+  Matrix / PixelData:    <span class="t-ok">512 × 512 (16-bit HU, HasPixel: True)</span>
+  SliceThickness:        <span class="t-ok">1.0 mm</span>  |  PixelSpacing: <span class="t-ok">0.62 × 0.62 mm</span>
+<span class="t-ok">✓ 已确认为原生无损 DICOM Part-10，准备以 6 并发温和全量导出。</span></pre>
+            <div class="demo-foot">
+              <span class="demo-caption">若平台仅有 8-bit 渲染图，AI 会在此步诚实止损并建议去医院放射科拷盘。</span>
+            </div>
+          </div>
+
+          <div class="demo-panel" data-demo-panel="3">
+            <div class="demo-prompt"><strong>全量导出完成：</strong>默认 6 并发（硬上限 ≤ 10）、原子落盘、SHA-256 校验，零失败：</div>
+            <pre class="demo-terminal"><span class="t-ok">Done in 12.8s -&gt; ./ct_20261224_CT_Chest</span>
+  Series:  4 (101, 201, 202, 203)
+  Slices:  <span class="t-ok">451/451 verified complete (Failed: 0)</span>
+  Files:   series_101_Scout/ | series_201_5.0_lung/ | series_202_5.0_med/ | series_203_1.0_med/
+
+<span class="t-dim">提示：直接将 series_* 文件夹拖入 Weasis / 3D Slicer / Horos / RadiAnt 即可本地阅片。</span></pre>
+            <div class="demo-foot">
+              <span class="demo-caption">所有文件仅存你本机硬盘（权限 0700/0600），用完可删除临时脚本。</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -257,6 +350,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261225c"></script>
+  <script src="app.js?v=20261225d"></script>
 </body>
 </html>
