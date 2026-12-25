@@ -14,7 +14,6 @@ const TARGETS = {
   claude: path.join(home, ".claude", "skills", "cloud-pacs-adapt"),
   codex: path.join(home, ".codex", "skills", "cloud-pacs-adapt"),
   workbuddy: path.join(home, ".workbuddy-ai", "skills", "cloud-pacs-adapt"),
-  cursor: path.join(home, ".cursor", "skills", "cloud-pacs-adapt"),
   antigravity: path.join(home, ".gemini", "config", "skills", "cloud-pacs-adapt"),
 };
 
@@ -26,7 +25,7 @@ Usage:
   npx github:acshameless/ct-dicom-exporter [options]     # Direct installer
 
 Options:
-  --target <name>   Install target: claude | codex | workbuddy | cursor | antigravity | all
+  --target <name>   Install target: claude | codex | workbuddy | antigravity | all
                     (can be comma-separated, e.g. --target claude,workbuddy)
   --dir <path>      Install into a custom directory (creates <dir>/cloud-pacs-adapt/SKILL.md)
   --prompt          Print the universal copy-paste Prompt (for Doubao / Kimi / DeepSeek / MiniMax)

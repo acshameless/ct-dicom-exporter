@@ -1,7 +1,7 @@
 # 云影像本地无损导出 Prompt（通用版）
 
 > **适用工具与隐私分级（请务必先看）**：
-> - **本地编程 Agent（推荐，隐私不出本机）**：WorkBuddy、Claude Code、Codex、Cursor、Antigravity 等。直接在你本机分析并运行导出脚本，影像和凭据不离开你的电脑。
+> - **本地编程 Agent（推荐，隐私不出本机）**：WorkBuddy、Claude Code、Codex、Antigravity 等。直接在你本机分析并运行导出脚本，影像和凭据不离开你的电脑。
 > - **云端聊天 AI（豆包、Kimi、DeepSeek、MiniMax 等网页/App）**：**切勿把真实患者姓名、身份证号、真实提取码或有效 Token 直接发给云端聊天 AI！** 正确用法是：先只发医院云胶片**平台域名**与脱敏后的接口结构，让 AI 生成单文件 Python 脚本；**真实分享链接和提取码只在本机运行脚本时交互输入**。
 >
 > **不依赖任何现成工具或代码仓库**，针对你自己的单个授权分享链接就地生成独立脚本。
@@ -47,11 +47,11 @@
   - 需要手动验证：暂停并说明我在浏览器中需完成的步骤，等我手动验证后再继续。绝不自动破解。
 
 第 2 步 · 分析页面公开浏览请求
-  仅观察浏览器正常打开该分享页面时的公开 HTML、前端脚本与同站只读接口，找出：
-  a) 分享校验 / 提取码校验接口及参数；
-  b) 获取临时会话凭证的接口与必要请求头（如 Authorization / Cookie）；
+  仅观察浏览器正常打开该分享页面时的公开 HTML、前端配置/脚本与同站只读接口，找出：
+  a) 短链 302 跳转目标（如有）及前端配置中的实际 API 域名；
+  b) 分享校验 / 提取码校验与获取临时会话凭证的接口及必要请求头（如 Authorization / X-Auth-Token / Cookie）；
   c) 检查与序列清单、逐序列切片清单接口；
-  d) 单帧影像地址类型（原生 .dcm 直链 / 原始像素流 + DICOM 标签 / 仅压缩图）。
+  d) 单帧影像地址类型：优先寻找原生原片字段（按优先级如 originalPath / losslessPath / originalTagFixPath / anonymousOriginalPath / anonymousLosslessPath / dcmUrl / dicomUrl 或原生 DICOM 接口；历史检查有时仅保留匿名无损字段），切勿误拿 jpgPath 缩略图。
   所有请求必须严格绑定到当前分享对应的 study/exam ID 或检查号，防止串号。
 
 第 3 步 · 判定格式并确认方案
@@ -63,8 +63,8 @@
 第 4 步 · 编写独立本地下载脚本（推荐 Python 3.10+ / aiohttp / pydicom）
   [必选底线]
   - HTTPS + 严格域名白名单：仅允许分享域名及其官方对象存储域名，拒绝非 HTTPS、未知主机和带 user:pass@ 的 URL；所有带认证头的请求设置 allow_redirects=False，不向对象存储转发认证头。
-  - 礼貌并发与有界响应：asyncio.Semaphore（默认 6，硬上限 ≤ 10）+ connect/read/total 超时 + 429/Retry-After 与 5xx 指数退避（注意 Python 3.11+ 中 TimeoutError 须先于 OSError 捕获）；单次响应限额（JSON ≤ 16 MiB，单帧 ≤ 64 MiB）。
-  - 安全落盘与校验：临时文件 + os.replace 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 0700 / 文件 0600；每片用 pydicom.dcmread 校验可读性与 SOPInstanceUID/StudyInstanceUID（图像 SOP 校验 PixelData 非空，SR/PR/KO 等非图像对象放行）；失败逐片记录并脱敏。
+  - 礼貌并发与有界响应：asyncio.Semaphore（默认 6，硬上限 ≤ 10）+ connect/read/total 超时 + 429/Retry-After 与 5xx 指数退避（注意 Python 3.11+ 中 TimeoutError 须先于 OSError 捕获）；用流式分块读取（iter_chunked）限制单次响应上限（JSON ≤ 16 MiB，单帧 ≤ 64 MiB），避免截断大响应。
+  - 安全落盘与校验：临时文件 + os.replace 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 0700 / 文件 0600；多链接下载到同一父目录时按 ct_<检查日期>_<描述> 分建子目录防止混淆；每片用 pydicom.dcmread 校验可读性与 SOPInstanceUID/StudyInstanceUID（图像 SOP 校验 PixelData 非空，SR/PR/KO 等非图像对象放行）；失败逐片记录并脱敏。
   - 安全输入：支持 --url-stdin / 环境变量 / --prompt-password，生成的终端命令给 URL 加双引号（兼容 macOS zsh）。
   [按需增强]
   - 支持 .dicom-manifest.json（SHA-256 断点续传，跨检查拒绝复用目录）、--list、--series、-o（省略时按检查日期自动命名）、--no-metadata。

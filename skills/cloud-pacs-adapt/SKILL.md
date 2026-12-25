@@ -9,7 +9,7 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
 
 ## 重要隐私区分（必读）
 
-- **本地编程 Agent（推荐，隐私不出本机）**：在 **WorkBuddy / Claude Code / Codex / Cursor / Antigravity** 中安装本 Skill 后，分析与下载均在用户本机执行，可直接传入分享链接（密码/提取码仍建议交互输入）。
+- **本地编程 Agent（推荐，隐私不出本机）**：在 **WorkBuddy / Claude Code / Codex / Antigravity** 中安装本 Skill 后，分析与下载均在用户本机执行，可直接传入分享链接（密码/提取码仍建议交互输入）。
 - **云端聊天 AI（豆包 / Kimi / DeepSeek / MiniMax 等网页/App）**：**切勿直接粘贴真实患者姓名、身份证号、真实提取码或有效 Token**！先只发平台域名与脱敏后的接口结构让 AI 生成脚本，**真实分享链接和提取码只在本机运行脚本时输入**。
 
 ## 安装方式（任选其一）
@@ -60,12 +60,12 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
 
 ### 第 2 步 · 分析页面公开浏览请求
 
-仅查看浏览器正常打开该分享页面时的公开 HTML、前端资源与同站只读接口，确认：
+仅查看浏览器正常打开该分享页面时的公开 HTML、前端配置/脚本与同站只读接口，确认：
 
-1. 分享参数 / 提取码校验接口；
-2. 临时会话凭证的获取方式与必要请求头（`Authorization` / `Cookie` 等）；
+1. **短链跳转（如有）**：检查分享链接是否返回 `302 Location` 到同厂商查看器页面，并从查看器前端配置中确认实际 API 域名；
+2. 分享参数 / 提取码校验接口及临时会话凭证的获取方式与必要请求头（`Authorization` / `X-Auth-Token` / `X-Signature` / `Cookie` 等）；
 3. 检查、序列、切片实例清单接口；
-4. 单帧影像地址类型（原生 `.dcm` 直链 / 原始像素流 + DICOM 标签 / 仅 JPG 等压缩图）。
+4. 单帧影像地址类型：优先寻找原生原片字段（按优先级如 `originalPath` / `losslessPath` / `originalTagFixPath` / `anonymousOriginalPath` / `anonymousLosslessPath` / `dcmUrl` / `dicomUrl` 或 VNA/Orthanc `application/dicom` 接口；老检查有时仅保留匿名无损字段），切勿误把 `jpgPath` 缩略图当原片。
 
 - 所有请求必须严格绑定到当前分享对应的 `StudyUID` / `AccessionNumber` / `examId`，防止串号。
 - 如遇复杂私有加密、动态反爬签名或无公开只读接口，停止适配并建议走医院官方渠道。
@@ -82,8 +82,8 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
 
 **必选安全底线（每次必须包含）**：
 - **HTTPS + 严格白名单**：仅允许分享域名及其官方对象存储域名，拒绝非 HTTPS、未知主机、带 `user:pass@` 的 URL；所有携带认证头的请求设置 `allow_redirects=False`，绝不向第三方对象存储转发认证头。
-- **礼貌并发与有界响应**：`asyncio.Semaphore`（默认 `6`，硬上限 `10`）+ connect/read/total 超时 + `429`/`Retry-After` 与 5xx 指数退避（注意 Python 3.11+ 中 `TimeoutError` 须先于 `OSError` 捕获）；限制响应体上限（JSON ≤ 16 MiB，单帧 ≤ 64 MiB）。
-- **安全落盘与校验**：临时文件 + `os.replace` 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 `0700` / 文件 `0600`；每片用 `pydicom.dcmread` 校验可读性与 `SOPInstanceUID`/`StudyInstanceUID`（图像 SOP 校验 `PixelData` 非空，`SR`/`PR`/`KO` 等非图像对象允许无 `PixelData`）；逐片记录失败原因并脱敏。
+- **礼貌并发与有界响应**：`asyncio.Semaphore`（默认 `6`，硬上限 `10`）+ connect/read/total 超时 + `429`/`Retry-After` 与 5xx 指数退避（注意 Python 3.11+ 中 `TimeoutError` 须先于 `OSError` 捕获）；使用流式分块读取（如 `iter_chunked(65536)` 累计计数，避免单次 `content.read(limit)` 截断大 JSON）限制响应体上限（JSON ≤ 16 MiB，单帧 ≤ 64 MiB）。
+- **安全落盘与校验**：临时文件 + `os.replace` 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 `0700` / 文件 `0600`；多链接写入同一父目录时按 `ct_<检查日期>_<描述>` 自动分建子目录防止两次检查混淆；每片用 `pydicom.dcmread` 校验可读性与 `SOPInstanceUID`/`StudyInstanceUID`（图像 SOP 校验 `PixelData` 非空，`SR`/`PR`/`KO` 等非图像对象允许无 `PixelData`）；逐片记录失败原因并脱敏。
 - **安全输入**：支持 `--url-stdin` / 环境变量 / `--prompt-password`（避免含 `access_token` 的 URL 进入 shell 历史）；示例命令中的 URL 一律用双引号包裹（兼容 macOS `zsh`）。
 
 **按需增强（脚本长度允许时加入）**：
