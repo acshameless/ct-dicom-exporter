@@ -1,11 +1,11 @@
 ---
 name: cloud-pacs-adapt
-description: 现场适配医院云影像/电子云胶片分享链接，在本地把本人或法定监护人合法授权的 CT/MR 影像导出为标准 DICOM Part-10 (.dcm)。不依赖任何特定代码仓库，仅基于用户授权的分享链接与页面公开只读请求生成独立本地脚本。遇到图形/滑块/短信验证码、扫码登录或反机器人门禁时，要求用户手动验证，绝不破解或绕过。触发词：云影像下载、云胶片导出、DICOM 导出、适配医院、share link to DICOM、export cloud PACS。
+description: 现场适配任意支持浏览器分享打开的医院云影像/电子云胶片链接，在本地把本人或法定监护人合法授权的 CT、核磁共振（MRI/MR）、PET-CT、DR/CR（X光）、超声（US）、乳腺钼靶（MG）、DSA 等全模态医学影像导出为标准无损 DICOM Part-10 (.dcm)。不依赖任何特定代码仓库，仅基于用户授权的分享链接与页面公开只读请求生成独立本地脚本。遇到图形/滑块/短信验证码、扫码登录或反机器人门禁时，要求用户手动验证，绝不破解或绕过。触发词：云影像下载、云胶片导出、DICOM 导出、核磁下载、MRI 导出、PETCT 下载、适配医院、share link to DICOM、export cloud PACS。
 ---
 
-# 云影像本地导出适配 Skill（纯用户授权、本地执行）
+# 全模态云影像本地导出适配 Skill（纯用户授权、本地执行）
 
-本 Skill 让 AI 助手在**不依赖任何现成下载器或代码仓库**的前提下，针对**用户本人合法授权的单个分享链接**，分析该云影像页面的公开只读接口，并生成一个独立、低并发、可在本机运行的 DICOM 导出脚本。
+本 Skill 让 AI 助手在**不依赖任何现成下载器或代码仓库**的前提下，针对**用户本人合法授权的单个医院云影像分享链接**（支持 **CT、核磁共振 MRI/MR、PET-CT、DR/CR、超声 US、乳腺钼靶 MG、DSA/XA** 等一切可在浏览器打开的云胶片），分析该页面的公开只读接口，并生成一个独立、低并发、可在本机运行的无损 DICOM 导出脚本。
 
 ## 重要隐私区分（必读）
 
@@ -26,14 +26,7 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
   - **WorkBuddy**：将 `skills/cloud-pacs-adapt/` 复制到 `~/.workbuddy-ai/skills/cloud-pacs-adapt/`
   - **Claude Code**：复制到 `~/.claude/skills/cloud-pacs-adapt/`（或项目内 `.claude/skills/cloud-pacs-adapt/`）
   - **Codex**：复制到 `~/.codex/skills/cloud-pacs-adapt/`
-  - **其他支持 `SKILL.md` 的工具**：按各自约定放入 `skills/cloud-pacs-adapt/`
-
-## 用户输入
-
-- 分享链接（完整 `https://`；云端对话中仅提供平台域名）
-- 提取码 / 访问密码（如有；建议通过交互输入或环境变量提供，不要写死在命令行）
-- 若存在扫码/短信/图形/滑块验证码：用户在自己浏览器手动验证后提供的授权链接、Token 或会话 Cookie
-- 可选：输出目录、指定序列
+  - **Antigravity**：复制到 `~/.gemini/config/skills/cloud-pacs-adapt/`
 
 ## 硬性合规红线（必须逐条遵守，违反即停止）
 
@@ -42,7 +35,7 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
 3. **官方渠道优先**：先确认平台是否自带「下载原始 DICOM」按钮，或提醒用户可携带证件前往医院**放射科 / 病案室**拷贝原始光盘/数据。
 4. **低并发、只读、不伤系统**：只发起正常看片所需的只读请求；默认并发 **4～6**，硬上限 **≤ 10**，内置 `429 / Retry-After` 与 5xx 指数退避，绝不对医院服务器造成异常负载。
 5. **纯本地、强脱敏**：脚本只运行在用户本机；日志、进度与报错必须隐藏 query、Token、密码；若医院或平台方对自动化访问有限制或遇复杂私有签名/强混淆，不强行破解，直接停止并提示走院内官方渠道。
-6. **无损优先、诚实标注、不做诊断**：优先原盘 `.dcm`；其次原始像素 + 标签组装标准 Part-10；若只有有损压缩图，必须明确提示「非无损原片」，未经确认不得当作无损 DICOM 交付；不提供任何诊疗或建模建议。
+6. **无损优先、诚实标注、不做诊断**：优先原盘 `.dcm`；其次原始像素 + 标签组装标准 Part-10；若平台为服务端渲染（仅有 8-bit 有损 JPG/PNG 压缩图），必须**第一时间诚实告知「浏览器端无法获取无损原始 DICOM，建议去医院放射科/病案室拷盘」**，绝不把有损图伪装成无损 DICOM；不提供任何诊疗或建模建议。
 
 ## 执行规程
 
@@ -51,47 +44,63 @@ description: 现场适配医院云影像/电子云胶片分享链接，在本地
 1. 用一句话确认：这份检查是否为本人或法定监护人合法授权？未明确则先询问。
 2. 若当前环境**没有本机终端执行权限**（如网页版聊天 AI），不要让用户直接贴真实凭据；改为引导用户在浏览器 `F12 -> Network` 观察脱敏后的接口路径，由你生成独立 Python 脚本，用户在自己电脑本地运行并交互输入链接/密码。
 
-### 第 1 步 · 门禁检查
+### 第 1 步 · 门禁与冷存状态检查
 
-检查分享链接是否存在提取码、扫码登录、短信验证码、图形/滑块验证码或反机器人门禁：
+检查分享链接是否存在提取码、扫码登录、短信验证码、图形/滑块验证码、反机器人门禁，或历史检查归档解冻提示：
 
 - **仅需提取码**：运行脚本时通过交互输入（`--prompt-password`）或环境变量提供，禁止写死在代码或命令行历史中。
 - **需要手动验证**：立即暂停，说明用户在浏览器中需要完成的操作，等用户手动验证完成后再复用其已验证的页面 URL / 会话凭据。绝不尝试自动破解。
+- **冷存归档（Archive / Cold Storage）**：老检查若返回「正在解冻/加载，请稍后再试」，不要死循环狂刷，明确提示用户等待医院后台解冻后再运行。
 
-### 第 2 步 · 分析页面公开浏览请求
+### 第 2 步 · 分析页面公开浏览请求（对照 6 类常见架构）
 
-仅查看浏览器正常打开该分享页面时的公开 HTML、前端配置/脚本与同站只读接口，确认：
+仅查看浏览器正常打开该分享页面时的公开 HTML、前端配置/脚本与同站只读接口，快速归类：
 
-1. **短链跳转（如有）**：检查分享链接是否返回 `302 Location` 到同厂商查看器页面，并从查看器前端配置中确认实际 API 域名；
-2. 分享参数 / 提取码校验接口及临时会话凭证的获取方式与必要请求头（`Authorization` / `X-Auth-Token` / `X-Signature` / `Cookie` 等）；
-3. 检查、序列、切片实例清单接口；
-4. 单帧影像地址类型：优先寻找原生原片字段（按优先级如 `originalPath` / `losslessPath` / `originalTagFixPath` / `anonymousOriginalPath` / `anonymousLosslessPath` / `dcmUrl` / `dicomUrl` 或 VNA/Orthanc `application/dicom` 接口；老检查有时仅保留匿名无损字段），切勿误把 `jpgPath` 缩略图当原片。
+1. **模式 A · 原生 `.dcm` 对象存储直链**（如汇医慧影、部分区域影像云）：
+   - 先检查短链是否 `302 Location` 跳转到同厂商查看器，再从前端配置找到实际 API 域名；
+   - 实例 JSON 中按优先级寻找原生无损字段：`originalPath` → `losslessPath` → `originalTagFixPath` → `anonymousOriginalPath` → `anonymousLosslessPath` → `dcmUrl` → `dicomUrl`（历史老检查常仅保留匿名无损字段），切勿误拿 `jpgPath` 缩略图；
+   - 请求官方对象存储（OBS/OSS）时**绝不转发**医院 Token / Cookie / `Referer`。
+2. **模式 B · VNA / Orthanc 后端原生 `.dcm` 接口**（如联影 uCloud / 联影云胶片、TUI2）：
+   - 注意 Hash 路由（如 `/film/#/shared?code=...`）中 Base64 字符 `%2B`（`+`）必须用 `unquote` 还原而不能被 `parse_qs` 误转成空格；
+   - 若前端同时依赖 `Authorization` 与 `Cookie`，仅向白名单 Origin 发送且 `allow_redirects=False`。
+3. **模式 C · 标准 DICOMweb（WADO-RS / WADO-URI / QIDO-RS）**（如飞图、OHIF/Cornerstone3D 架构）：
+   - WADO-RS 常返回 `multipart/related; type="application/dicom"`，**必须先按 `boundary` 拆包提取纯 `.dcm` 字节**，绝不能把 HTTP multipart 头直接写进 `.dcm` 文件。
+4. **模式 D · 原始像素流 + 独立 JSON 标签组装**（如海纳医信及同类平台）：
+   - 注意长下载需会话保活；Topogram/MPR Raw 像素末尾可能附带 1-bit Overlay 平面（`rows*cols/8` 字节）；16-bit 原始像素首字节恰好为 `0xFF 0x4F` 时不可误判为 J2K；JP2 容器需先剥离 `jp2c` 盒再封装。
+5. **模式 E · 服务端实时渲染（仅下发 8-bit 窗宽窗位 JPG/PNG/WebP）**（如部分锐珂、联众、东软睿影纯服务端渲染视图）：
+   - 浏览器端根本没有原始 DICOM / HU 像素数据，**直接如实止损**，提醒用户走医院放射科/病案室拷贝原始光盘。
+6. **通用约束**：所有请求必须严格绑定到当前分享对应的 `StudyUID` / `AccessionNumber` / `examId`，防止串号；遇复杂私有加密或强混淆直接止损。
 
-- 所有请求必须严格绑定到当前分享对应的 `StudyUID` / `AccessionNumber` / `examId`，防止串号。
-- 如遇复杂私有加密、动态反爬签名或无公开只读接口，停止适配并建议走医院官方渠道。
+### 第 3 步 · 全模态 DICOM 避坑清单（CT / MRI / PET-CT / DR / US / MG / DSA）
 
-### 第 3 步 · 判定格式并向用户确认
+不同影像模态差异巨大，**切勿按 CT 单一假设写死校验逻辑**：
 
-先向用户汇报返回格式：
-
-- **原生 `.dcm` 直链**：直接下载 + `pydicom` 结构与 UID 校验后落盘。
-- **原始像素 + DICOM 标签**：用 `pydicom` 组装标准 CT Image IOD Part-10（补齐必要 Type 1/2 标签与几何参数，严格校验像素字节长度）。
-- **仅有损压缩图（JPG/PNG/缩略图）**：明确提示「非无损原片，不适合诊断或三维重建」，经用户确认后再决定是否导出。
+- **PET-CT（`PT` + `CT` 双模态混合）**：同一次检查常同时包含 `CT` 和 `PT` 序列，必须保留在同一个检查目录下，且完整保留 `FrameOfReferenceUID`、`RadiopharmaceuticalInformationSequence`、`DecayCorrection`、`RescaleSlope`/`RescaleIntercept`、`Units`（如 `BQML`），否则无法做 PET-CT 融合与 SUV 计算。
+- **核磁共振（MRI / MR）**：
+  - 很多 MR 序列**没有** `RescaleSlope`/`RescaleIntercept`，不可强制要求；
+  - DWI（多 b 值）或 DCE 动态增强（4D）序列中不同切片可能有相同 `SliceLocation`，排序须用 `InstanceNumber`（其次 `SOPInstanceUID`），切勿按 `SliceLocation` 去重。
+- **多帧动态影像（Enhanced MR/CT、超声 US 动态切面、DSA/XA 造影电影）**：
+  - 原生 `.dcm` 直出时必须**允许 `NumberOfFrames > 1`**，单文件体积上限需适当放宽至 **256 MiB**（防止大动态 DICOM 被截断）。
+- **彩色与反相灰度（US 彩超、PET 伪彩、DR/CR/乳腺钼靶 MG）**：
+  - 彩色图像常见 `SamplesPerPixel = 3`（`RGB` / `YBR_FULL` / `YBR_FULL_422`）或 8-bit，自组装像素长度必须按 `Rows * Columns * SamplesPerPixel * (BitsAllocated // 8) * NumberOfFrames` 计算，不能写死 `* 2`；
+  - DR/MG 常为 `MONOCHROME1`（白底黑骨）且分辨率可达 `4096×4096`，必须原样保留 `PhotometricInterpretation`，绝不可硬改为 `MONOCHROME2`。
+- **非图像 DICOM 对象（剂量报告 `SR`、标注 `PR`、关键图像 `KO`、封装 PDF `DOC`）**：
+  - 允许无 `PixelData`，校验时对 `Modality in ("SR", "PR", "KO", "DOC")` 或对应 SOPClassUID 放行。
 
 ### 第 4 步 · 编写独立本地脚本（推荐 Python 3.10+ / `aiohttp` / `pydicom`）
 
 **必选安全底线（每次必须包含）**：
-- **HTTPS + 严格白名单**：仅允许分享域名及其官方对象存储域名，拒绝非 HTTPS、未知主机、带 `user:pass@` 的 URL；所有携带认证头的请求设置 `allow_redirects=False`，绝不向第三方对象存储转发认证头。
-- **礼貌并发与有界响应**：`asyncio.Semaphore`（默认 `6`，硬上限 `10`）+ connect/read/total 超时 + `429`/`Retry-After` 与 5xx 指数退避（注意 Python 3.11+ 中 `TimeoutError` 须先于 `OSError` 捕获）；使用流式分块读取（如 `iter_chunked(65536)` 累计计数，避免单次 `content.read(limit)` 截断大 JSON）限制响应体上限（JSON ≤ 16 MiB，单帧 ≤ 64 MiB）。
-- **安全落盘与校验**：临时文件 + `os.replace` 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 `0700` / 文件 `0600`；多链接写入同一父目录时按 `ct_<检查日期>_<描述>` 自动分建子目录防止两次检查混淆；每片用 `pydicom.dcmread` 校验可读性与 `SOPInstanceUID`/`StudyInstanceUID`（图像 SOP 校验 `PixelData` 非空，`SR`/`PR`/`KO` 等非图像对象允许无 `PixelData`）；逐片记录失败原因并脱敏。
+- **HTTPS + 严格白名单**：仅允许分享域名、同厂商查看器/API 域名及官方对象存储域名，拒绝非 HTTPS、未知主机、带 `user:pass@` 的 URL；所有携带认证头的请求设置 `allow_redirects=False`，绝不向对象存储转发认证头。
+- **礼貌并发与有界响应**：`asyncio.Semaphore`（默认 `6`，硬上限 `10`）+ connect/read/total 超时 + `429`/`Retry-After` 与 5xx 指数退避（注意 Python 3.11+ 中 `TimeoutError` 须先于 `OSError` 捕获）；使用流式分块读取（`iter_chunked(65536)` 累计计数，避免单次 `content.read(limit)` 截断大 JSON）限制响应体上限（JSON ≤ 16 MiB，单帧 ≤ 64 MiB，多帧动态影像 ≤ 256 MiB）。
+- **安全落盘与校验**：临时文件 + `os.replace` 原子写入，拒绝符号链接与路径穿越，POSIX 下目录 `0700` / 文件 `0600`；目录命名按 `<主模态小写>_<检查日期>_<描述>`（如 `ct_20261224_CT_Chest`、`mr_20261110_头颅平扫`、`petct_20261201_全身`），多链接写入同一父目录时自动分建子目录防止混淆；每片用 `pydicom.dcmread` 校验可读性与 `SOPInstanceUID`/`StudyInstanceUID`（非图像对象放行）；逐片记录失败原因并脱敏。
 - **安全输入**：支持 `--url-stdin` / 环境变量 / `--prompt-password`（避免含 `access_token` 的 URL 进入 shell 历史）；示例命令中的 URL 一律用双引号包裹（兼容 macOS `zsh`）。
 
 **按需增强（脚本长度允许时加入）**：
 - `.dicom-manifest.json`（SHA-256 + 序列号 + UID）可校验断点续传，切换检查时拒绝复用同一目录；
-- `--list`（仅看序列）、`--series`（按序列下载）、`-o`（省略时按检查日期自动命名）、`--no-metadata`。
+- `--list`（仅看序列）、`--series`（按序列下载）、`-o`（自定义目录）、`--no-metadata`。
 
 ### 第 5 步 · 先小后全、验证交付
 
-1. **先验单张**：先只下 1 个序列的前 1～2 张切片，用 `pydicom` 打印 `Modality`、分辨率、层厚、`PixelSpacing` 确认无损正确。
-2. **全量导出**：确认后再下载全部序列，汇总序列数、切片总数、失败数与输出目录。
-3. **复核与清理提醒**：提示用户用 **Weasis / 3D Slicer / Horos / RadiAnt** 打开复核；提醒用完后及时删除含会话凭据的临时脚本，切勿将真实链接、提取码或患者影像上传到任何公开渠道。
+1. **先验单张**：先只下 1 个序列的前 1～2 张切片，用 `pydicom` 打印 `Modality`、`SOPClassUID`、分辨率、`NumberOfFrames`、层厚、`PixelSpacing`、`PhotometricInterpretation` 确认无损正确。
+2. **全量导出**：确认后再下载全部序列，汇总模态、序列数、切片总数、失败数与输出目录。
+3. **复核与清理提醒**：提示用户用 **Weasis / 3D Slicer / Horos / RadiAnt** 打开复核（PET-CT 融合推荐 3D Slicer / Weasis）；提醒用完后及时删除含会话凭据的临时脚本，切勿将真实链接、提取码或患者影像上传到任何公开渠道。

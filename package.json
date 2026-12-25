@@ -1,7 +1,7 @@
 {
   "name": "ct-dicom-exporter",
   "version": "1.0.0",
-  "description": "Agent Skill & Universal Prompt to export authorized hospital Cloud PACS CT/MR studies to lossless DICOM (.dcm) locally",
+  "description": "Agent Skill & Universal Prompt to export authorized hospital Cloud PACS medical imaging (CT, MRI, PET-CT, DR, US, etc.) to lossless DICOM (.dcm) locally",
   "type": "module",
   "bin": {
     "ct-dicom-exporter": "./bin/cli.mjs"
@@ -20,6 +20,8 @@
     "workbuddy",
     "dicom",
     "ct",
+    "mri",
+    "pet-ct",
     "cloud-pacs",
     "medical-imaging"
   ],
