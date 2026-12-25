@@ -7,7 +7,6 @@ import { fileURLToPath } from "node:url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, "..");
 const skillSrcDir = path.join(repoRoot, "skills", "cloud-pacs-adapt");
-const promptPath = path.join(repoRoot, "PROMPT.md");
 
 const home = os.homedir();
 const TARGETS = {
@@ -21,14 +20,13 @@ function printHelp() {
   console.log(`ct-dicom-exporter — Cloud PACS DICOM Export Agent Skill Installer
 
 Usage:
-  npx skills add acshameless/ct-dicom-exporter           # Recommended (Vercel/Agent Skills CLI)
+  npx skills add acshameless/ct-dicom-exporter           # Recommended (Agent Skills CLI)
   npx github:acshameless/ct-dicom-exporter [options]     # Direct installer
 
 Options:
   --target <name>   Install target: claude | codex | workbuddy | antigravity | all
                     (can be comma-separated, e.g. --target claude,workbuddy)
   --dir <path>      Install into a custom directory (creates <dir>/cloud-pacs-adapt/SKILL.md)
-  --prompt          Print the universal copy-paste Prompt (for Doubao / Kimi / DeepSeek / MiniMax)
   -h, --help        Show this help message
 `);
 }
@@ -49,11 +47,6 @@ function copyDir(src, dest) {
 const args = process.argv.slice(2);
 if (args.includes("-h") || args.includes("--help")) {
   printHelp();
-  process.exit(0);
-}
-
-if (args.includes("--prompt")) {
-  process.stdout.write(fs.readFileSync(promptPath, "utf8"));
   process.exit(0);
 }
 
@@ -87,7 +80,6 @@ if (targetIdx !== -1) {
     }
   }
 } else {
-  // Auto-detect installed agent config dirs; fallback to claude + workbuddy
   for (const [name, dest] of Object.entries(TARGETS)) {
     const rootCfg = path.dirname(path.dirname(dest));
     if (fs.existsSync(rootCfg)) {
@@ -107,6 +99,6 @@ for (const name of selected) {
 
 console.log(`
 Next step:
-  Open your AI coding agent and send your authorized hospital share link + extraction code (if any).
-  Using a cloud chat AI (Doubao / Kimi / DeepSeek / MiniMax)? Run with --prompt to get the universal prompt.
+  Open your AI coding agent (WorkBuddy / Claude Code / Codex / Antigravity)
+  and send your authorized hospital share link + extraction code (if any).
 `);

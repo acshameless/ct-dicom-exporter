@@ -1,10 +1,10 @@
-# ct-dicom-exporter (Agent Skill & Universal Prompt)
+# ct-dicom-exporter (Agent Skill)
 
-> 官网：https://ct.shameless.top · 让任意 AI 编程工具在**你自己的电脑本地**，将本人合法授权的医院电子云胶片（**CT、核磁共振 MRI、PET-CT、DR/CR、超声 US、乳腺钼靶 MG、DSA** 等一切支持浏览器分享打开的医学影像）导出为标准无损 **DICOM Part-10 (`.dcm`)** 原片，不依赖特定医院适配仓库。
+> 官网：https://ct.shameless.top · 让本地 AI 编程工具在**你自己的电脑本地**，将本人合法授权的医院电子云胶片（**CT、核磁共振 MRI、PET-CT、DR/CR、超声 US、乳腺钼靶 MG、DSA** 等一切支持浏览器分享打开的医学影像）导出为标准无损 **DICOM Part-10 (`.dcm`)** 原片，不依赖特定医院适配仓库。
 
-本仓库提供一份**通用 Agent Skill（`cloud-pacs-adapt`）**与一份**零安装通用 Prompt（[PROMPT.md](PROMPT.md)）**，适用于 **WorkBuddy、Claude Code、Codex、Antigravity**，以及 **豆包、Kimi、DeepSeek、MiniMax** 等任意 AI 工具。
+本仓库提供通用 **Agent Skill（`cloud-pacs-adapt`）**，适用于 **WorkBuddy、Claude Code、Codex、Antigravity** 等支持 `SKILL.md` 的本地 AI 编程工具。
 
-> 💡 如果你想直接使用已经预适配好的独立 Python 命令行工具（内置海纳医信 / 联影云影像 / 复旦中山 / TUI2 等实测支持），请前往配套 CLI 仓库：**[acshameless/ct-dicom-exporter-cli](https://github.com/acshameless/ct-dicom-exporter-cli)**。
+> 💡 如需预适配好的独立 Python 命令行工具（内置海纳医信 / 联影云影像 / 复旦中山 / TUI2 等实测支持），请前往配套 CLI 仓库：**[acshameless/ct-dicom-exporter-cli](https://github.com/acshameless/ct-dicom-exporter-cli)**。
 
 ---
 
@@ -29,9 +29,6 @@ npx github:acshameless/ct-dicom-exporter
 # 指定安装目标（claude / codex / workbuddy / antigravity / all）
 npx github:acshameless/ct-dicom-exporter --target workbuddy
 npx github:acshameless/ct-dicom-exporter --target claude,codex
-
-# 仅打印通用 Prompt（方便复制到豆包 / Kimi / DeepSeek / MiniMax）
-npx github:acshameless/ct-dicom-exporter --prompt
 ```
 
 ### 方式三：手动复制 `SKILL.md`
@@ -47,12 +44,12 @@ npx github:acshameless/ct-dicom-exporter --prompt
 
 ---
 
-## 本地 Agent vs 云端聊天 AI（重要隐私区分）
+## 使用方式
 
-- **本地编程 Agent（推荐，隐私不出本机）**：在 **WorkBuddy / Claude Code / Codex / Antigravity** 中安装本 Skill 后，直接发送医院分享链接，AI 会在你本机分析公开接口、生成低并发脚本、先验单张切片再全量导出。
-- **云端聊天 AI（豆包 / Kimi / DeepSeek / MiniMax 等网页/App）**：
-  - 打开 [PROMPT.md](PROMPT.md) 复制「Prompt 正文」发给 AI；
-  - **隐私提醒**：**切勿把真实患者姓名、身份证号、真实提取码或有效 Token 直接发给云端聊天 AI**！只发平台域名与脱敏后的接口结构让 AI 生成脚本，**真实链接和提取码只在本机运行脚本时交互输入**。
+1. 安装 `cloud-pacs-adapt` Skill；
+2. 打开你的本地 AI 编程工具（WorkBuddy / Claude Code / Codex / Antigravity），直接发送你本人合法授权的医院云影像分享链接（有提取码时在运行脚本阶段安全输入）；
+3. AI 会在本机分析公开只读接口、先验证单张无损切片，确认后再低并发导出全套 `.dcm` 原片；
+4. 用 **Weasis / 3D Slicer / Horos / RadiAnt** 打开复核，用完后及时清理含会话凭据的临时脚本。
 
 ---
 
@@ -73,7 +70,7 @@ npx github:acshameless/ct-dicom-exporter --prompt
 2. **绝不破解或绕过任何验证**：不求解、不绕过图形/滑块/短信验证码、扫码登录或反机器人校验；遇到门禁须由用户本人在浏览器手动完成验证。
 3. **官方渠道优先**：优先确认医院是否自带官方 DICOM 下载按钮，或携带证件前往放射科/病案室拷贝。
 4. **低并发、只读、不伤系统**：默认 4～6 并发，硬上限 ≤ 10，内置 `429/Retry-After` 与 5xx 退避，绝不对医院服务器造成异常负载。
-5. **不做医疗诊断**：本 Skill 与 Prompt 仅用于本地留存原始 `.dcm` 文件，阅片与病情判断请务必以医院正式报告和主治医生为准。
+5. **不做医疗诊断**：本 Skill 仅用于本地留存原始 `.dcm` 文件，阅片与病情判断请务必以医院正式报告和主治医生为准。
 
 ---
 
@@ -85,8 +82,8 @@ ct-dicom-exporter/
 │   └── cloud-pacs-adapt/
 │       └── SKILL.md       # 标准 Agent Skill（兼容 npx skills add）
 ├── bin/
-│   └── cli.mjs            # 零依赖 npx 安装与 Prompt 打印脚本
-├── PROMPT.md              # 通用复制粘贴 Prompt（零安装）
+│   └── cli.mjs            # 零依赖 npx 安装脚本
+├── docs/                  # 官网静态文件（https://ct.shameless.top）
 ├── package.json
 ├── README.md
 └── LICENSE

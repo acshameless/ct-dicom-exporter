@@ -4,13 +4,13 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>医院云影像无损导出 Skill · 全模态 DICOM 本地备份（开源免费）</title>
-  <meta name="description" content="开源免费的 Agent Skill 与通用 Prompt：支持 WorkBuddy、Claude Code、Codex、豆包、Kimi、DeepSeek，将本人合法授权的 CT、核磁 MRI、PET-CT、DR、超声云胶片在本地无损导出为标准 DICOM (.dcm)。" />
+  <meta name="description" content="开源免费的 Agent Skill（cloud-pacs-adapt）：支持 WorkBuddy、Claude Code、Codex、Antigravity，将本人合法授权的 CT、核磁 MRI、PET-CT、DR、超声云胶片在本地无损导出为标准 DICOM (.dcm)。" />
   <meta property="og:title" content="医院云影像无损导出 Skill · 全模态 DICOM 本地备份（开源免费）" />
-  <meta property="og:description" content="一行 npx 安装 Agent Skill，或复制通用 Prompt，在本地无损导出本人合法授权的 CT / MRI / PET-CT / DR / 超声 DICOM 原片。" />
+  <meta property="og:description" content="一行 npx 安装 Agent Skill，在你自己电脑本地无损导出本人合法授权的 CT / MRI / PET-CT / DR / 超声 DICOM 原片。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="https://ct.shameless.top/" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230D0D0D'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='system-ui,sans-serif' font-size='13' font-weight='800' fill='%23FFFFFF'%3ECT%3C/text%3E%3C/svg%3E" />
-  <link rel="stylesheet" href="styles.css?v=20261225a" />
+  <link rel="stylesheet" href="styles.css?v=20261225b" />
 </head>
 <body>
   <header class="nav" id="mainNav">
@@ -21,7 +21,7 @@
       </a>
       <nav class="nav-links" aria-label="主导航">
         <a href="#install">一键安装</a>
-        <a href="#modes">使用方式</a>
+        <a href="#modes">安装方式</a>
         <a href="#modalities">全模态支持</a>
         <a href="#contact">联系作者</a>
         <a href="#compliance">合规声明</a>
@@ -42,11 +42,11 @@
           <span class="accent">全模态无损，不怕过期。</span>
         </h1>
         <p class="hero-sub">
-          一份开源免费的 <strong>Agent Skill</strong> 与<strong>通用 Prompt</strong>。把医院电子云胶片分享链接发给 <strong>WorkBuddy、Claude Code、Codex、豆包、Kimi、DeepSeek</strong>，AI 现场分析公开接口，在你自己电脑本地导出 <strong>CT / 核磁 MRI / PET-CT / DR / 超声</strong>标准无损 DICOM（<code>.dcm</code>）。
+          一份开源免费的 <strong>Agent Skill（<code>cloud-pacs-adapt</code>）</strong>。安装在 <strong>WorkBuddy、Claude Code、Codex、Antigravity</strong> 后，发送你的医院云胶片分享链接，AI 现场分析公开接口，在你自己电脑本地导出 <strong>CT / 核磁 MRI / PET-CT / DR / 超声</strong>标准无损 DICOM（<code>.dcm</code>）。
         </p>
         <div class="hero-actions">
           <button type="button" class="btn btn-black btn-lg" data-copy="npx skills add acshameless/ct-dicom-exporter">复制 npx 一键安装 Skill</button>
-          <a class="btn btn-white btn-lg" href="https://github.com/acshameless/ct-dicom-exporter/blob/main/PROMPT.md" target="_blank" rel="noopener">复制通用 Prompt（豆包 / Kimi / DeepSeek）</a>
+          <a class="btn btn-white btn-lg" href="https://github.com/acshameless/ct-dicom-exporter" target="_blank" rel="noopener">查看 GitHub 仓库</a>
         </div>
         <p class="hero-note">开源免费 · 零仓库依赖 · 支持 <strong>CT / 核磁共振 MRI / PET-CT / DR / 超声 / 钼靶 / DSA</strong> · 仅限本人或法定监护人合法授权备份</p>
       </div>
@@ -76,7 +76,7 @@
               <div class="dcm-row"><span class="dcm-k">SKILL</span><span class="dcm-v">cloud-pacs-adapt</span></div>
               <div class="dcm-row"><span class="dcm-k">MODALITIES</span><span class="dcm-v accent-text">CT / MRI / PET-CT / DR / US</span></div>
               <div class="dcm-row"><span class="dcm-k">AGENTS</span><span class="dcm-v">WorkBuddy / Claude Code / Codex</span></div>
-              <div class="dcm-row"><span class="dcm-k">CHAT AI</span><span class="dcm-v">豆包 / Kimi / DeepSeek / MiniMax</span></div>
+              <div class="dcm-row"><span class="dcm-k">PRIVACY</span><span class="dcm-v">纯本机执行 · 不经第三方服务器</span></div>
               <div class="dcm-row"><span class="dcm-k">COST</span><span class="dcm-v">¥0 · MIT 开源免费</span></div>
             </div>
           </div>
@@ -104,52 +104,49 @@
       </div>
     </section>
 
-    <!-- 3. Three Usage Modes -->
+    <!-- 3. Install & Companion CLI -->
     <section class="platforms-section" id="modes">
       <div class="sec-head">
-        <div class="sec-kicker">三种使用方式 · 按你的工具对号入座</div>
-        <h2>本地编程 Agent 与云端聊天 AI 全覆盖</h2>
-        <p class="sec-sub">无论你用本地 AI 编程工具，还是日常网页/手机端聊天 AI，都可以零门槛把自己的云影像无损留存到本地硬盘。</p>
+        <div class="sec-kicker">安装方式 · 一行命令即刻就绪</div>
+        <h2>三种安装方式，按你的习惯选择</h2>
+        <p class="sec-sub">所有操作都在你自己的电脑本地执行，安装完 Skill 后直接向 AI 发送你的医院分享链接即可开始。</p>
       </div>
 
       <div class="platform-grid">
-        <!-- Mode 1: Local Coding Agents -->
+        <!-- Mode 1: npx skills add -->
         <article class="platform-card">
           <div class="platform-top">
-            <span class="platform-badge">最推荐 · 隐私不出本机</span>
-            <span class="platform-status">支持 npx</span>
+            <span class="platform-badge">方式一 · 推荐</span>
+            <span class="platform-status">通用标准</span>
           </div>
-          <h3>本地编程 Agent（Skill）</h3>
+          <h3>Agent Skills CLI 一键安装</h3>
           <p class="platform-hosp">适用：<strong>WorkBuddy、Claude Code、Codex、Antigravity</strong></p>
           <ol class="platform-steps">
-            <li>终端执行一行命令安装 <code>cloud-pacs-adapt</code> Skill：</li>
+            <li>在终端运行一行命令自动安装 <code>cloud-pacs-adapt</code>：</li>
           </ol>
           <div class="cmd-box">
             <code class="mono">npx skills add acshameless/ct-dicom-exporter</code>
             <button type="button" class="copy-chip" data-copy="npx skills add acshameless/ct-dicom-exporter">复制</button>
           </div>
           <ol class="platform-steps" start="2">
-            <li>在对话中直接发送你的分享链接（提取码建议运行时交互输入），AI 会在本机先验 1 张切片再全量导出。</li>
+            <li>打开 AI 编程工具直接发送分享链接，先验单张切片再全量导出。</li>
           </ol>
         </article>
 
-        <!-- Mode 2: Cloud Chat AI -->
+        <!-- Mode 2: npx github: -->
         <article class="platform-card">
           <div class="platform-top">
-            <span class="platform-badge">零安装 · 脱敏用法</span>
-            <span class="platform-status">通用 Prompt</span>
+            <span class="platform-badge">方式二 · 零依赖</span>
+            <span class="platform-status">指定目录</span>
           </div>
-          <h3>云端聊天 AI（Prompt）</h3>
-          <p class="platform-hosp">适用：<strong>豆包、Kimi、DeepSeek、MiniMax</strong> 等网页/App</p>
-          <ol class="platform-steps">
-            <li>前往仓库复制 <a href="https://github.com/acshameless/ct-dicom-exporter/blob/main/PROMPT.md" target="_blank" rel="noopener"><strong>PROMPT.md</strong></a> 正文，或在终端运行下方命令打印：</li>
-          </ol>
+          <h3>直接通过 GitHub 安装</h3>
+          <p class="platform-hosp">自动探测本机 AI 工具配置目录，或通过 <code>--target</code> 指定安装位置：</p>
           <div class="cmd-box">
-            <code class="mono">npx github:acshameless/ct-dicom-exporter --prompt</code>
-            <button type="button" class="copy-chip" data-copy="npx github:acshameless/ct-dicom-exporter --prompt">复制</button>
+            <code class="mono">npx github:acshameless/ct-dicom-exporter</code>
+            <button type="button" class="copy-chip" data-copy="npx github:acshameless/ct-dicom-exporter">复制</button>
           </div>
           <ol class="platform-steps" start="2">
-            <li><strong>隐私红线</strong>：云端对话<strong>切勿粘贴真实提取码、有效 Token 或患者姓名</strong>，只发平台域名让 AI 生成本地脚本，真实链接与密码只在本机跑脚本时输入。</li>
+            <li>也可指定 <code>--target workbuddy</code> / <code>claude</code> / <code>codex</code> / <code>antigravity</code>。</li>
           </ol>
         </article>
 
@@ -162,7 +159,7 @@
           <h3>预适配命令行工具（CLI）</h3>
           <p class="platform-hosp">适用：<strong>海纳医信（北大肿瘤 / 北京 114）、联影（泰康 / 复旦中山）、TUI2（厦大中山）</strong></p>
           <ol class="platform-steps">
-            <li>如果你的医院已经在预适配列表中，也可以直接使用独立 Python CLI 工具，免去现场分析步骤：</li>
+            <li>如果你的医院已在预适配列表中，也可以直接使用独立 Python CLI 工具：</li>
           </ol>
           <div class="cmd-box">
             <code class="mono">github.com/acshameless/ct-dicom-exporter-cli</code>
@@ -236,11 +233,11 @@
         <div class="compliance-grid">
           <div class="compliance-item">
             <h3>1. 严守技术红线 &amp; 优先官方渠道</h3>
-            <p>本 Skill 与 Prompt <strong>不破解、不绕过</strong>任何验证码、登录态或反机器人验证，内置低并发上限（≤ 10）与退避保护医院接口。建议优先咨询医院是否开放官方自助下载，或携带证件前往<strong>放射科 / 病案室</strong>正规拷贝。</p>
+            <p>本 Skill <strong>不破解、不绕过</strong>任何验证码、登录态或反机器人验证，内置低并发上限（≤ 10）与退避保护医院接口。建议优先咨询医院是否开放官方自助下载，或携带证件前往<strong>放射科 / 病案室</strong>正规拷贝。</p>
           </div>
           <div class="compliance-item">
             <h3>2. 敏感数据与本地隐私边界</h3>
-            <p>本静态网页不收集、不存储任何链接与密码。脚本仅在用户本机运行；若使用云端聊天 AI，请勿发送真实患者信息与提取码。因提供未经授权链接或擅自传播他人影像产生的后果由用户自行承担。</p>
+            <p>本静态网页不收集、不存储任何链接与密码。脚本仅在用户本机运行，用完请及时删除含会话凭据的临时脚本。因提供未经授权链接或擅自传播他人影像产生的后果由用户自行承担。</p>
           </div>
           <div class="compliance-item">
             <h3>3. 阅片以医院报告与医生为准</h3>
@@ -263,6 +260,6 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js?v=20261225a"></script>
+  <script src="app.js?v=20261225b"></script>
 </body>
 </html>
