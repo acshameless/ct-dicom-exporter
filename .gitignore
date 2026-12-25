@@ -1,0 +1,7 @@
+node_modules/
+.DS_Store
+*.dcm
+*.DCM
+ImageSet.json
+StudyMeta.json
+.dicom-manifest.json
