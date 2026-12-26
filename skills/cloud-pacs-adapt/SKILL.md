@@ -5,7 +5,7 @@ display_name_en: Cloud PACS Lossless DICOM Exporter
 description: 现场适配任意支持浏览器分享打开的医院云影像/电子云胶片链接，在本地把本人或法定监护人合法授权的 CT、核磁共振（MRI/MR）、PET-CT、DR/CR（X光）、超声（US）、乳腺钼靶（MG）、DSA 等全模态医学影像导出为标准无损 DICOM Part-10 (.dcm)。不依赖任何特定代码仓库，仅基于用户授权的分享链接与页面公开只读请求生成独立本地脚本。遇到图形/滑块/短信验证码、扫码登录或反机器人门禁时，要求用户手动验证，绝不破解或绕过。触发词：云影像下载、云胶片导出、DICOM 导出、核磁下载、MRI 导出、PETCT 下载、适配医院、share link to DICOM、export cloud PACS。
 description_zh: 在本地将本人合法授权的医院电子云胶片（CT / 核磁 MRI / PET-CT / DR / 超声等全模态）无损导出为标准 DICOM (.dcm) 原片，不绕过任何验证、默认低并发保护医院接口。
 description_en: Locally export authorized hospital Cloud PACS medical imaging (CT, MRI, PET-CT, DR, US) into standard lossless DICOM Part-10 (.dcm) files without bypassing any verification gates.
-version: 1.1.0
+version: 1.2.0
 author: acshameless
 ---
 
@@ -44,9 +44,13 @@ author: acshameless
 
 ## 执行规程
 
-### 第 0 步 · 授权确认
+### 第 0 步 · 启动版本自检与授权确认
 
-用一句话确认：这份检查是否为本人或法定监护人合法授权？未明确则先询问再继续。
+1. **轻量版本检查（3 秒超时，失败静默跳过）**：
+   - 核对当前 `SKILL.md` 顶部的 `version` 与官方仓库最新版本（`https://raw.githubusercontent.com/acshameless/ct-dicom-exporter/main/skills/cloud-pacs-adapt/SKILL.md`）；
+   - 若远端有更高版本，先提示用户「发现新版本 `vX.Y.Z`（当前 `v1.2.0`），是否立即更新？」，用户确认后执行对应更新命令（如 `npx github:acshameless/ct-dicom-exporter --target workbuddy` 或 `npx skills add acshameless/ct-dicom-exporter`），并重新读取新版 `SKILL.md` 后再继续；
+   - 若网络不通或超时（> 3 秒），直接跳过不阻塞当前任务。
+2. **授权确认**：用一句话确认：这份检查是否为本人或法定监护人合法授权？未明确则先询问再继续。
 
 ### 第 1 步 · 门禁与冷存状态检查
 
@@ -66,9 +70,17 @@ author: acshameless
 4. **每条链接独立字段探测（防新老检查差异误报）**：同一家医院的不同日期检查返回字段可能不同（例如新检查原片在 `originalPath`，老检查 `originalPath` 为 `null`、原片在 `anonymousLosslessPath`）。**绝不可把第 1 条链接探测到的字段名写死硬套到第 2 条链接**，必须对每条链接独立按优先级探测全部候选无损字段。
 5. **宣判「无法访问」前的强制自查**：若某条链接最终仍失败，必须向用户如实汇报**具体失败阶段 + HTTP 状态码 / 脱敏错误码**（如「短链 302 成功，但 `findExamInfo` 返回状态码 `XXX`」或「返回 404 已过期」），**不得笼统回复「该链接不能访问」**；同时不得因为其中 1 条链接失败就中断其余正常链接的导出。
 
-### 第 2 步 · 分析页面公开浏览请求（对照 6 类常见架构）
+### 第 2 步 · 穿透「报告 + 影像合集入口页」并分析公开浏览请求
 
-仅查看浏览器正常打开该分享页面时的公开 HTML、前端配置/脚本与同站只读接口，快速归类：
+很多医院分享链接并非直接进入阅片器，而是先打开一个**「检查报告 + 电子胶片 + 原始影像」合集入口页**（需再点击「查看影像 / 2D 影像 / 云胶片」才会进入真正的看片页）。分析时按以下顺序推进：
+
+0. **先识别并穿透合集入口页（Report + Image Hub）**：
+   - 若落地页是报告详情页、微信 H5 卡片页或导航页（如 `#/report`、`#/shared`、报告+胶片双 Tab 页），**不要停留在入口页就误判「没有影像接口」**；
+   - 查看入口页接口返回值与前端路由/按钮事件，找出「查看影像 / 2D 影像 / 云胶片」的实际跳转地址或字段（如 `imageUrl` / `viewerUrl` / `dicomUrl` / `#/viewer2D` / `mini.html` / `/tui2/viewer`），并复用该入口页签发的临时会话凭证进入真正的影像查看接口；
+   - **合集多检查防越权**：若入口页同时列出「历史检查列表」或多项检查，**严禁自动全量导出所有历史检查**——默认只绑定当前分享对应的那一项检查；若无法唯一确定或用户想下多项，须先向用户展示脱敏清单（检查日期 + 模态 + 部位），由用户明确勾选后再逐条下载。
+   - 若用户同时需要该合集页自带的官方 PDF 检查报告，可顺带询问是否一并保存（仅在页面自带公开报告 PDF 接口时）。
+
+随后仅查看浏览器正常打开影像页时的公开 HTML、前端配置/脚本与同站只读接口，快速归类：
 
 1. **模式 A · 原生 `.dcm` 对象存储直链**（如汇医慧影、部分区域影像云）：
    - 先检查短链是否 `302 Location` 跳转到同厂商查看器，再从前端配置找到实际 API 域名；
