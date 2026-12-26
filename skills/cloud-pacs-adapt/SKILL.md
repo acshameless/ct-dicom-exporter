@@ -5,7 +5,7 @@ display_name_en: Cloud PACS Lossless DICOM Exporter
 description: 现场适配任意支持浏览器分享打开的医院云影像/电子云胶片链接，在本地把本人或法定监护人合法授权的 CT、核磁共振（MRI/MR）、PET-CT、DR/CR（X光）、超声（US）、乳腺钼靶（MG）、DSA 等全模态医学影像导出为标准无损 DICOM Part-10 (.dcm)。不依赖任何特定代码仓库，仅基于用户授权的分享链接与页面公开只读请求生成独立本地脚本。遇到图形/滑块/短信验证码、扫码登录或反机器人门禁时，要求用户手动验证，绝不破解或绕过。触发词：云影像下载、云胶片导出、DICOM 导出、核磁下载、MRI 导出、PETCT 下载、适配医院、share link to DICOM、export cloud PACS。
 description_zh: 在本地将本人合法授权的医院电子云胶片（CT / 核磁 MRI / PET-CT / DR / 超声等全模态）无损导出为标准 DICOM (.dcm) 原片，不绕过任何验证、默认低并发保护医院接口。
 description_en: Locally export authorized hospital Cloud PACS medical imaging (CT, MRI, PET-CT, DR, US) into standard lossless DICOM Part-10 (.dcm) files without bypassing any verification gates.
-version: 1.0.0
+version: 1.1.0
 author: acshameless
 ---
 
@@ -55,6 +55,16 @@ author: acshameless
 - **仅需提取码**：运行脚本时通过交互输入（`--prompt-password`）或环境变量提供，禁止写死在代码或命令行历史中。
 - **需要手动验证**：立即暂停，说明用户在浏览器中需要完成的操作，等用户手动验证完成后再复用其已验证的页面 URL / 会话凭据。绝不尝试自动破解。
 - **冷存归档（Archive / Cold Storage）**：老检查若返回「正在解冻/加载，请稍后再试」，不要死循环狂刷，明确提示用户等待医院后台解冻后再运行。
+
+### 第 1.5 步 · 多链接批处理与「防误报不能访问」规程（极其重要）
+
+当用户一次发送 **2 个或多个分享链接**时，**严禁并发探测、严禁共用会话、严禁单次探测失败就轻率宣判「链接不能访问」**！必须严格逐条执行以下 5 条防误报规则：
+
+1. **URL 清洗与独立提取**：先剔除每条链接首尾可能粘连的空格、换行、中文/英文标点（`，。；、)）】>`）与不可见字符，再逐条放入数组；命令行中每个 URL 必须用双引号包裹（防止 macOS `zsh` 解析 `?` / `#` 报错）。
+2. **串行处理 + 独立干净会话**：逐条链接**串行**完成「解析 → 鉴权 → 导出」，每条链接必须新建独立的 HTTP 会话（清空 Cookie / `Authorization` / `X-Auth-Token` / `X-Signature` / `Referer`），**绝对禁止把第 1 个链接的会话头或 Cookie 串台带给第 2 个链接**；两条链接之间间隔 **1～2 秒**，避免瞬时并发触发医院 WAF 限流/封禁。
+3. **禁止用 `HEAD` 或裸 UA 探测**：很多医院短链网关（如天翼云/阿里云 WAF）会拒绝 `HEAD` 请求或默认 `curl`/`python-urllib` UA。探测一律使用标准浏览器 `User-Agent` 的 **`GET` 请求**（`allow_redirects=False` 检查 `302 Location`）；遇到 `403` / `429` / `502` / `503` / 连接重置 / 超时时，**必须退避 2～3 秒至少重试 2 次**。
+4. **每条链接独立字段探测（防新老检查差异误报）**：同一家医院的不同日期检查返回字段可能不同（例如新检查原片在 `originalPath`，老检查 `originalPath` 为 `null`、原片在 `anonymousLosslessPath`）。**绝不可把第 1 条链接探测到的字段名写死硬套到第 2 条链接**，必须对每条链接独立按优先级探测全部候选无损字段。
+5. **宣判「无法访问」前的强制自查**：若某条链接最终仍失败，必须向用户如实汇报**具体失败阶段 + HTTP 状态码 / 脱敏错误码**（如「短链 302 成功，但 `findExamInfo` 返回状态码 `XXX`」或「返回 404 已过期」），**不得笼统回复「该链接不能访问」**；同时不得因为其中 1 条链接失败就中断其余正常链接的导出。
 
 ### 第 2 步 · 分析页面公开浏览请求（对照 6 类常见架构）
 
